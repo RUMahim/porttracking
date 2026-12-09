@@ -477,3 +477,41 @@ td .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap:
   .btn { padding: 8px 12px; }
   .user-dropdown { width: min(260px, calc(100vw - 24px)); }
 }
+
+/* Professional Ocean Blue design system (2026-12-09) */
+:root{
+  --navy:#0b3c6e; --navy-2:#0e4d8f; --teal:#0e74b7; --teal-dark:#0a5c94;
+  --bg:#eef4fa; --text:#10283f; --muted:#5b748c; --border:#d5e3f0;
+  --shadow:0 1px 2px rgba(11,60,110,.05),0 10px 28px rgba(11,60,110,.07);
+}
+body{background:linear-gradient(180deg,#e8f1f9 0,#f4f8fc 320px)}
+.sidebar{background:linear-gradient(180deg,#082c52 0,#0b3c6e 58%,#0a5c94 135%);padding:24px 18px}
+.brand strong{font-size:22px}
+.nav{gap:6px}
+.nav a{padding:11px 13px;border-radius:11px;font-weight:600}
+.nav a:hover{background:rgba(255,255,255,.10)}
+.nav a.active{background:#fff;color:var(--navy);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sidebar-user{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px}
+.main{max-width:1240px;padding:32px}
+.topbar{background:rgba(255,255,255,.92);padding:14px 32px}
+.topbar-search{border-radius:12px;background:#f2f7fc;max-width:480px}
+h1{font-size:32px}
+.card{border-radius:16px;padding:22px}
+.stats{gap:16px}
+.stat{border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--teal),#38b6e8)}
+.stat strong{font-size:32px}
+.stat-icon{border-radius:13px}
+table.data th{background:#f2f7fc;padding:12px}
+table.data td{padding:13px 12px}
+table.data tbody tr:hover{background:#eef6fd}
+.btn{border-radius:10px;padding:10px 17px;font-weight:600}
+.btn.primary{box-shadow:0 8px 18px rgba(14,116,183,.28)}
+.form input,.form select,.row input,.row select{border-radius:10px;padding:11px 12px}
+.form input:focus,.form select:focus,.row input:focus,.row select:focus{outline:3px solid #cfe8f7;border-color:var(--teal)}
+.modal{border-radius:18px;padding:26px}
+.pill{padding:4px 11px}
+.list-row{padding:13px 0}
+.landing,.auth-side{background:radial-gradient(700px 420px at 85% -10%,rgba(56,182,232,.40),transparent 60%),linear-gradient(160deg,#082c52 0,#0b3c6e 55%,#0a5c94 130%)}
+.feature-card{border-radius:16px;background:rgba(255,255,255,.09)}
+@media(max-width:800px){.main{padding:20px 14px}.topbar{padding:10px 14px}h1{font-size:24px}}
