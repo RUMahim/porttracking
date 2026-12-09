@@ -151,7 +151,7 @@ export default function Layout() {
             <input
               value={quickTrack}
               onChange={(e) => setQuickTrack(e.target.value)}
-              placeholder="Track by ID or container…"
+              placeholder="Track by ID"
             />
           </form>
           <div className="topbar-actions">
