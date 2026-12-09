@@ -12,7 +12,7 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const userId = decoded.id || decoded.userId
     const user = await User.findById(userId).select('-password')
-    if (!user) {
+    if (!user || user.isActive === false || (decoded.tv || 0) !== (user.tokenVersion || 0)) {
       return res.status(401).json({ message: 'Not authorized, user not found' })
     }
     req.user = user

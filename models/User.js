@@ -7,6 +7,10 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, select: false },
   companyName: { type: String, default: '', trim: true },
   role: { type: String, enum: ['admin', 'importer', 'exporter', 'both'], default: 'importer' },
+  isActive: { type: Boolean, default: true },
+  tokenVersion: { type: Number, default: 0 },
+  passwordResetTokenHash: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false },
 }, { timestamps: true })
 
 module.exports = mongoose.model('User', userSchema)
