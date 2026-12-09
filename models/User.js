@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   // Store a bcrypt hash here when authentication is implemented; never store plain-text passwords.
   password: { type: String, required: true, select: false },
+  companyName: { type: String, default: '', trim: true },
   role: { type: String, enum: ['admin', 'importer', 'exporter', 'both'], default: 'importer' },
 }, { timestamps: true })
 

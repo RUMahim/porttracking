@@ -35,6 +35,13 @@ export function AuthProvider({ children }) {
     return data
   }
 
+  const updateUser = (data) => {
+    const next = { ...user, ...data }
+    const store = localStorage.getItem('porttrack_user') ? localStorage : sessionStorage
+    store.setItem('porttrack_user', JSON.stringify(next))
+    setUser(next)
+  }
+
   const logout = () => {
     localStorage.removeItem('porttrack_user')
     sessionStorage.removeItem('porttrack_user')
@@ -42,7 +49,7 @@ export function AuthProvider({ children }) {
   }
 
   const value = useMemo(
-    () => ({ user, login, register, logout, isAdmin: user?.role === 'admin' }),
+    () => ({ user, login, register, logout, updateUser, isAdmin: user?.role === 'admin' }),
     [user]
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
