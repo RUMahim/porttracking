@@ -528,4 +528,4 @@ table.data tbody tr:hover{background:#eef6fd}
 
 .landing{display:flex;flex-direction:column}.landing-hero{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
 
-.auth-alt{font-size:14px;white-space:nowrap;margin:40px 0 24px}.auth-alt a,.auth-home a{font-weight:700;text-decoration:none}.auth-alt a:hover,.auth-home a:hover{text-decoration:underline}.auth-home{font-size:13px;margin:0}
+.auth-alt{font-size:14px;white-space:nowrap}.auth-form-wrap>.auth-alt{margin:20px 0 28px}.auth-alt a,.auth-home a{font-weight:700;text-decoration:none}.auth-alt a:hover,.auth-home a:hover{text-decoration:underline}.auth-home{font-size:13px;margin:0}
