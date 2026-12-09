@@ -49,7 +49,7 @@ export default function Landing() {
       <section className="landing-hero">
         <h1>Track every container,<br />from booking to delivery.</h1>
         <p>
-One live view of ships, shipments and containers for Chattogram and Mongla port.
+One live view of ships, shipments and containers for import and export cargo.
         </p>
         <form className="landing-track" onSubmit={search}>
           <input
@@ -83,7 +83,7 @@ One live view of ships, shipments and containers for Chattogram and Mongla port.
       </section>
 
 
-      <p className="landing-footer">PortTrack — Container Cargo Tracking System for Import &amp; Export · Chattogram · Mongla</p>
+      <p className="landing-footer">PortTrack — Container Cargo Tracking System for Import &amp; Export</p>
     </div>
   )
 }

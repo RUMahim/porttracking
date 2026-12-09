@@ -19,7 +19,7 @@ export default function AuthShell({ title, subtitle, children }) {
             <li><span><Bell size={17} /></span> Instant status notifications</li>
           </ul>
         </div>
-        <p className="auth-side-foot">Container Cargo Tracking System · Chattogram · Mongla</p>
+        <p className="auth-side-foot">Container Cargo Tracking System for Import & Export</p>
       </aside>
       <main className="auth-main">
         <div className="auth-form-wrap">

@@ -164,7 +164,7 @@ export default function ShipmentManagement() {
             <label>Goods type<input value={form.goodsType} onChange={set('goodsType')} placeholder="Electronics" required /></label>
             <label>Container weight (kg)<input type="number" min="0" value={form.weight} onChange={set('weight')} placeholder="18400" /></label>
             <label>Origin<input value={form.origin} onChange={set('origin')} placeholder="Shenzhen, China" required /></label>
-            <label>Destination<input value={form.destination} onChange={set('destination')} placeholder="Chattogram Port" required /></label>
+            <label>Destination<input value={form.destination} onChange={set('destination')} placeholder="Destination port" required /></label>
             <label>Ship
               <select value={form.ship} onChange={set('ship')}>
                 <option value="">Select ship (optional)</option>
