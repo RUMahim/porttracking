@@ -111,7 +111,7 @@ export default function ShipmentManagement() {
 
       <div className="shipment-search">
         <Search size={17} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tracking ID, container or goods" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search ID, container or goods" />
       </div>
       {allowedTypes.length > 1 && (
         <div className="ship-filters">
