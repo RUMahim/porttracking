@@ -47,9 +47,6 @@ router.post('/register', async (req, res, next) => {
       password: hashed,
       role: role || 'importer',
     })
-    // Auto-claim: shipments port officials registered for this email before the
-    // trader had an account now belong to the new account.
-    await Shipment.updateMany({ owner: null, ownerEmail: user.email }, { owner: user._id })
     res.status(201).json({ ...publicUser(user), token: signToken(user) })
   } catch (error) {
     next(error)

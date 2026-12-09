@@ -7,7 +7,7 @@ const router = express.Router()
 // GET /api/track/:query - PUBLIC search by tracking ID or container ID (no login needed)
 router.get('/:query', async (req, res, next) => {
   try {
-    const q = req.params.query.trim()
+    const q = req.params.query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const shipment = await Shipment.findOne({
       $or: [
         { trackingId: { $regex: `^${q}$`, $options: 'i' } },
@@ -15,7 +15,7 @@ router.get('/:query', async (req, res, next) => {
       ],
     })
       .populate('ship', 'name imo company dockNumber status arrivalDate departureDate')
-      .populate('owner', 'name role')
+      .select('-owner -ownerName -ownerEmail')
 
     if (!shipment) {
       return res.status(404).json({ message: 'No shipment found with this tracking ID or container ID' })
