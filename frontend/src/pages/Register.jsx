@@ -58,7 +58,7 @@ export default function Register() {
         <select value={form.role} onChange={set('role')}>
           <option value="importer">Importer</option>
           <option value="exporter">Exporter</option>
-          <option value="both">Importer &amp; Exporter (both)</option>
+          <option value="both">Importer &amp; Exporter</option>
         </select>
         {error && <p className="error">{error}</p>}
         <button className="btn primary block center" disabled={loading}>
