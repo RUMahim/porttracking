@@ -34,9 +34,13 @@ export default function Users() {
   const createResetLink = async (target) => {
     try {
       const { data } = await api.post(`/users/${target._id}/password-reset`)
-      const link = `${window.location.origin}${data.resetPath}`
-      await navigator.clipboard.writeText(link)
-      toast.success('Reset link copied. It expires in 1 hour.')
+      if (data.emailSent) {
+        toast.success(`Reset email sent to ${target.email}`)
+      } else {
+        const link = `${window.location.origin}${data.resetPath}`
+        await navigator.clipboard.writeText(link)
+        toast.success('Email service is not connected. Reset link copied.')
+      }
     } catch (err) { toast.error(apiError(err)) }
   }
 
