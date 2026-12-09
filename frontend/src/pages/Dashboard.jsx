@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Ship, Package, Container, CheckCircle2, PackageSearch, Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Ship, Package, Container, CheckCircle2, PackageSearch } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import api, { apiError } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { SkeletonCards, SkeletonRows, EmptyState } from '../components/Skeleton'
-import { fmtDate, roleLabel } from '../utils/format'
+import { fmtDate } from '../utils/format'
 
 const COLORS = { import: '#2563eb', export: '#0e9a8b' }
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [query, setQuery] = useState('')
   const displayName = (user?.name || '').replace(/\s*\([^)]*\)\s*$/, '')
 
   useEffect(() => {
@@ -23,13 +21,8 @@ export default function Dashboard() {
 
   const header = (
     <>
-      <p className="dash-eyebrow">Port operations · Overview</p>
-      <h1>Operations Dashboard</h1>
-      <p className="muted">Welcome back, {displayName} · {roleLabel(user?.role)}</p>
-      <form className="dash-search" onSubmit={(e) => { e.preventDefault(); if (query.trim()) navigate(`/track?id=${encodeURIComponent(query.trim())}`) }}>
-        <Search size={17} />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Track by tracking ID or container no." />
-      </form>
+      <h1>Dashboard</h1>
+      <p className="muted">Welcome back, {displayName}</p>
     </>
   )
 
