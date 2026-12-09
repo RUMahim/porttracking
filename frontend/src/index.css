@@ -515,3 +515,17 @@ table.data tbody tr:hover{background:#eef6fd}
 .landing,.auth-side{background:radial-gradient(700px 420px at 85% -10%,rgba(56,182,232,.40),transparent 60%),linear-gradient(160deg,#082c52 0,#0b3c6e 55%,#0a5c94 130%)}
 .feature-card{border-radius:16px;background:rgba(255,255,255,.09)}
 @media(max-width:800px){.main{padding:20px 14px}.topbar{padding:10px 14px}h1{font-size:24px}}
+
+/* Stronger visual refresh + input icon fix (2026-12-09) */
+.field input{padding-left:42px}
+.pw-wrap input{padding-right:44px}
+.auth-form-wrap{border-radius:22px}
+.btn.primary{background:linear-gradient(90deg,#0e74b7,#1293d8);border:0}
+.stat-icon.teal,.avatar{background:linear-gradient(135deg,#0e74b7,#38b6e8)}
+.card{border-top:3px solid #d9ecf8}
+.landing-hero h1{font-size:52px}
+@media(max-width:800px){.landing-hero h1{font-size:34px}}
+
+.landing{display:flex;flex-direction:column}.landing-hero{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
+
+.auth-alt{font-size:14px;white-space:nowrap;margin:18px 0 6px}.auth-alt a,.auth-home a{font-weight:700;text-decoration:none}.auth-alt a:hover,.auth-home a:hover{text-decoration:underline}.auth-home{font-size:13px;margin:0}

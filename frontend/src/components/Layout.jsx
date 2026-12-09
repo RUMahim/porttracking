@@ -207,7 +207,7 @@ export default function Layout() {
         </main>
         <footer className="footer">
           <span>PortTrack — Container Cargo Tracking System for Import &amp; Export</span>
-          <span>Chattogram · Mongla</span>
+          <span>Import & Export</span>
         </footer>
       </div>
 

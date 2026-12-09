@@ -66,7 +66,7 @@ export default function Login() {
       </Link>
 
       <p className="muted center auth-alt">
-        New importer/exporter? <Link to="/register">Create an account</Link>
+        New here? <Link to="/register">Create an account</Link>
       </p>
       <p className="muted center auth-home">
         <Link to="/welcome">← Back to home</Link>
