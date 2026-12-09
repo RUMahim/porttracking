@@ -203,21 +203,39 @@ describe('User management (admin)', () => {
     expect(res.body).toHaveLength(3)
   })
 
-  test('admin resets importer password; new password logs in', async () => {
+  test('admin creates one-time reset link; importer sets new password and old session is revoked', async () => {
     const res = await request(app)
-      .put(`/api/users/${importerId}/password`)
+      .post(`/api/users/${importerId}/password-reset`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ password: 'newpass1' })
     expect(res.status).toBe(200)
-
+    const token = new URL(res.body.resetPath, 'http://localhost').searchParams.get('token')
+    const reset = await request(app).post('/api/auth/reset-password').send({ token, password: 'newpass1' })
+    expect(reset.status).toBe(200)
+    const reuse = await request(app).post('/api/auth/reset-password').send({ token, password: 'another1' })
+    expect(reuse.status).toBe(400)
+    const oldSession = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${importerToken}`)
+    expect(oldSession.status).toBe(401)
     const login = await request(app).post('/api/auth/login').send({ email: 'importer@test.demo', password: 'newpass1' })
     expect(login.status).toBe(200)
+    importerToken = login.body.token
   })
 
-  test('admin cannot delete an admin account', async () => {
+  test('admin cannot deactivate an admin account', async () => {
     const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${adminToken}`)
-    const res = await request(app).delete(`/api/users/${me.body._id}`).set('Authorization', `Bearer ${adminToken}`)
+    const res = await request(app).patch(`/api/users/${me.body._id}/status`).set('Authorization', `Bearer ${adminToken}`).send({ isActive: false })
     expect(res.status).toBe(400)
+  })
+
+  test('admin deactivates and reactivates importer', async () => {
+    const off = await request(app).patch(`/api/users/${importerId}/status`).set('Authorization', `Bearer ${adminToken}`).send({ isActive: false })
+    expect(off.status).toBe(200)
+    const blocked = await request(app).post('/api/auth/login').send({ email: 'importer@test.demo', password: 'newpass1' })
+    expect(blocked.status).toBe(403)
+    const on = await request(app).patch(`/api/users/${importerId}/status`).set('Authorization', `Bearer ${adminToken}`).send({ isActive: true })
+    expect(on.status).toBe(200)
+    const login = await request(app).post('/api/auth/login').send({ email: 'importer@test.demo', password: 'newpass1' })
+    expect(login.status).toBe(200)
+    importerToken = login.body.token
   })
 })
 

@@ -1,57 +1,62 @@
 const express = require('express')
 const mongoose = require('mongoose')
-const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
 const User = require('../models/User')
+const AuditLog = require('../models/AuditLog')
+const Notification = require('../models/Notification')
 const { protect, authorize } = require('../middleware/auth')
 
 const router = express.Router()
 
-// GET /api/users - admin lists importer/exporter accounts (for shipment owner selection)
-// GET /api/users?all=1 - admin lists every account (Users page)
 router.get('/', protect, authorize('admin'), async (req, res, next) => {
   try {
-    const filter = req.query.all ? {} : { role: { $in: ['importer', 'exporter', 'both'] } }
+    const filter = req.query.all ? {} : { role: { $in: ['importer', 'exporter', 'both'] }, isActive: { $ne: false } }
     const users = await User.find(filter)
-      .select('name email role createdAt')
+      .select('name email role companyName isActive createdAt')
       .sort({ name: 1 })
     res.json(users)
-  } catch (e) {
-    next(e)
-  }
+  } catch (e) { next(e) }
 })
 
-// PUT /api/users/:id/password - admin resets a user's password
-router.put('/:id/password', protect, authorize('admin'), async (req, res, next) => {
+// Admin creates a one-time reset link; admin never sets or sees the password.
+router.post('/:id/password-reset', protect, authorize('admin'), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid user ID' })
-    const { password } = req.body
-    if (!password || password.length < 6) {
-      return res.status(400).json({ message: 'Password must be at least 6 characters' })
-    }
-    const hashed = await bcrypt.hash(password, 10)
-    const user = await User.findByIdAndUpdate(req.params.id, { password: hashed }, { new: true }).select('name email role')
-    if (!user) return res.status(404).json({ message: 'User not found' })
-    res.json({ message: `Password updated for ${user.email}`, user })
-  } catch (e) {
-    next(e)
-  }
-})
-
-// DELETE /api/users/:id - admin removes an importer/exporter account
-router.delete('/:id', protect, authorize('admin'), async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid user ID' })
-    if (String(req.params.id) === String(req.user._id)) {
-      return res.status(400).json({ message: 'You cannot delete your own account' })
-    }
+    if (String(req.params.id) === String(req.user._id)) return res.status(400).json({ message: 'Use Change password for your own account' })
     const user = await User.findById(req.params.id)
     if (!user) return res.status(404).json({ message: 'User not found' })
-    if (user.role === 'admin') return res.status(400).json({ message: 'Admin accounts cannot be deleted here' })
-    await user.deleteOne()
-    res.json({ message: 'User deleted successfully' })
-  } catch (e) {
-    next(e)
-  }
+    const token = crypto.randomBytes(32).toString('hex')
+    user.passwordResetTokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000)
+    await user.save()
+    await AuditLog.create({ actor: req.user._id, action: 'password.reset.link.created', targetUser: user._id })
+    await Notification.create({
+      user: user._id,
+      title: 'Password reset requested',
+      message: 'The Port Officer created a password reset link for your account. It expires in 1 hour.',
+    })
+    res.json({ resetPath: `/reset-password?token=${token}`, expiresInMinutes: 60 })
+  } catch (e) { next(e) }
+})
+
+router.patch('/:id/status', protect, authorize('admin'), async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid user ID' })
+    if (String(req.params.id) === String(req.user._id)) return res.status(400).json({ message: 'You cannot deactivate your own account' })
+    const user = await User.findById(req.params.id)
+    if (!user) return res.status(404).json({ message: 'User not found' })
+    if (user.role === 'admin') return res.status(400).json({ message: 'Admin accounts cannot be deactivated here' })
+    user.isActive = Boolean(req.body.isActive)
+    if (!user.isActive) user.tokenVersion = (user.tokenVersion || 0) + 1
+    await user.save()
+    await AuditLog.create({ actor: req.user._id, action: user.isActive ? 'user.reactivated' : 'user.deactivated', targetUser: user._id })
+    await Notification.create({
+      user: user._id,
+      title: user.isActive ? 'Account reactivated' : 'Account deactivated',
+      message: user.isActive ? 'Your PortTrack account is active again.' : 'Your PortTrack account has been deactivated by the Port Officer.',
+    })
+    res.json({ message: user.isActive ? 'User reactivated' : 'User deactivated', user: { _id: user._id, isActive: user.isActive } })
+  } catch (e) { next(e) }
 })
 
 module.exports = router

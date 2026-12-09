@@ -14,6 +14,7 @@ import TrackShipment from './pages/TrackShipment'
 import Notifications from './pages/Notifications'
 import Users from './pages/Users'
 import AccountSettings from './pages/AccountSettings'
+import ResetPassword from './pages/ResetPassword'
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/welcome" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             {/* Public tracking page - works without login */}
             <Route path="/track-public" element={<TrackShipment publicMode />} />
             <Route

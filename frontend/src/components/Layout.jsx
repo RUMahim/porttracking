@@ -11,7 +11,7 @@ import { Modal } from './Modal'
 import Logo from './Logo'
 
 export default function Layout() {
-  const { user, logout, isAdmin } = useAuth()
+  const { user, logout, isAdmin, updateUser } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -58,10 +58,11 @@ export default function Layout() {
     }
     setPwBusy(true)
     try {
-      await api.put('/auth/change-password', {
+      const { data } = await api.put('/auth/change-password', {
         currentPassword: pwForm.currentPassword,
         newPassword: pwForm.newPassword,
       })
+      if (data.token) updateUser({ token: data.token })
       toast.success('Password changed successfully')
       setShowPwModal(false)
       setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
