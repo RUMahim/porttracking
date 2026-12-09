@@ -9,7 +9,6 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from './Toast'
 import { Modal } from './Modal'
 import Logo from './Logo'
-import { roleLabel } from '../utils/format'
 
 export default function Layout() {
   const { user, logout, isAdmin } = useAuth()
@@ -101,7 +100,8 @@ export default function Layout() {
     if (quickTrack.trim()) navigate(`/track?q=${encodeURIComponent(quickTrack.trim())}`)
   }
 
-  const initials = (user?.name || '?')
+  const displayName = (user?.name || '').replace(/\s*\([^)]*\)\s*$/, '')
+  const initials = (displayName || '?')
     .split(' ')
     .map((w) => w[0])
     .slice(0, 2)
@@ -116,7 +116,6 @@ export default function Layout() {
           <Logo size={38} />
           <div>
             <strong>PortTrack</strong>
-            <small>Container Cargo Tracking</small>
           </div>
           <button className="icon-btn sidebar-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
             <X size={20} />
@@ -124,10 +123,10 @@ export default function Layout() {
         </div>
         <nav className="nav">
           <NavLink to="/" end><LayoutDashboard size={17} /> Dashboard</NavLink>
-          <NavLink to="/ships"><Ship size={17} /> Ship Management</NavLink>
-          <NavLink to="/shipments"><Package size={17} /> Shipment Management</NavLink>
+          <NavLink to="/ships"><Ship size={17} /> Ships</NavLink>
+          <NavLink to="/shipments"><Package size={17} /> Shipments</NavLink>
           <NavLink to="/containers"><Container size={17} /> Containers</NavLink>
-          <NavLink to="/track"><Search size={17} /> Track Shipment</NavLink>
+          <NavLink to="/track"><Search size={17} /> Track</NavLink>
           <NavLink to="/notifications">
             <Bell size={17} /> Notifications {unread > 0 && <span className="badge">{unread}</span>}
           </NavLink>
@@ -135,11 +134,6 @@ export default function Layout() {
             <NavLink to="/users"><Users size={17} /> Users</NavLink>
           )}
         </nav>
-        <div className="sidebar-user">
-          <div>{user?.name}</div>
-          <small>{user?.email} · {roleLabel(user?.role)}</small>
-          <button className="btn ghost" onClick={handleLogout}><LogOut size={15} /> Logout</button>
-        </div>
       </aside>
       <div className="content">
         <header className="topbar">
@@ -168,25 +162,16 @@ export default function Layout() {
               >
                 <span className="avatar">{initials}</span>
                 <span className="who">
-                  <strong>{user?.name}</strong>
-                  <small>{roleLabel(user?.role)}</small>
+                  <strong>{displayName}</strong>
                 </span>
                 <ChevronDown size={15} className={`chev ${userMenuOpen ? 'up' : ''}`} />
               </button>
               {userMenuOpen && (
                 <div className="user-dropdown" role="menu">
                   <div className="user-dropdown-head">
-                    <strong>{user?.name}</strong>
+                    <strong>{displayName}</strong>
                     <small>{user?.email}</small>
-                    <span className={`pill ${user?.role}`}>{roleLabel(user?.role)}</span>
                   </div>
-                  <Link to="/" className="user-menu-item"><LayoutDashboard size={15} /> Dashboard</Link>
-                  <Link to="/notifications" className="user-menu-item">
-                    <Bell size={15} /> Notifications {unread > 0 && <span className="badge">{unread}</span>}
-                  </Link>
-                  {isAdmin && (
-                    <Link to="/users" className="user-menu-item"><Users size={15} /> Manage users</Link>
-                  )}
                   <button
                     className="user-menu-item"
                     onClick={() => { setUserMenuOpen(false); setPwError(''); setShowPwModal(true) }}
