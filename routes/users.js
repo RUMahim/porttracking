@@ -5,6 +5,7 @@ const User = require('../models/User')
 const AuditLog = require('../models/AuditLog')
 const Notification = require('../models/Notification')
 const { protect, authorize } = require('../middleware/auth')
+const { sendPasswordResetEmail } = require('../utils/email')
 
 const router = express.Router()
 
@@ -35,7 +36,18 @@ router.post('/:id/password-reset', protect, authorize('admin'), async (req, res,
       title: 'Password reset requested',
       message: 'The Port Officer created a password reset link for your account. It expires in 1 hour.',
     })
-    res.json({ resetPath: `/reset-password?token=${token}`, expiresInMinutes: 60 })
+    const resetPath = `/reset-password?token=${token}`
+    const appUrl = (process.env.APP_URL || process.env.FRONTEND_URL || '').replace(/\/$/, '')
+    let emailSent = false
+    if (appUrl) {
+      try {
+        emailSent = await sendPasswordResetEmail({ to: user.email, name: user.name, resetUrl: `${appUrl}${resetPath}` })
+      } catch (e) {
+        await AuditLog.create({ actor: req.user._id, action: 'password.reset.email.failed', targetUser: user._id })
+      }
+    }
+    if (emailSent) await AuditLog.create({ actor: req.user._id, action: 'password.reset.email.sent', targetUser: user._id })
+    res.json({ resetPath, expiresInMinutes: 60, emailSent })
   } catch (e) { next(e) }
 })
 
