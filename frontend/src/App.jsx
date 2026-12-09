@@ -13,6 +13,7 @@ import ContainerManagement from './pages/ContainerManagement'
 import TrackShipment from './pages/TrackShipment'
 import Notifications from './pages/Notifications'
 import Users from './pages/Users'
+import AccountSettings from './pages/AccountSettings'
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/track" element={<TrackShipment />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/users" element={<Users />} />
+              <Route path="/account" element={<AccountSettings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

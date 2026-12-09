@@ -17,6 +17,7 @@ const publicUser = (user) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  companyName: user.companyName || '',
 })
 
 // POST /api/auth/register - new importer/exporter account
@@ -76,6 +77,23 @@ router.post('/login', async (req, res, next) => {
 // GET /api/auth/me - current logged-in user
 router.get('/me', protect, (req, res) => {
   res.json(publicUser(req.user))
+})
+
+// PUT /api/auth/profile - update own account details
+router.put('/profile', protect, async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim()
+    const email = String(req.body.email || '').trim().toLowerCase()
+    if (!name || !email) return res.status(400).json({ message: 'Name and email are required' })
+    const exists = await User.findOne({ email, _id: { $ne: req.user._id } })
+    if (exists) return res.status(400).json({ message: 'User already exists with this email' })
+    const user = await User.findById(req.user._id)
+    user.name = name
+    user.email = email
+    user.companyName = user.role === 'admin' ? '' : String(req.body.companyName || '').trim()
+    await user.save()
+    res.json(publicUser(user))
+  } catch (error) { next(error) }
 })
 
 // PUT /api/auth/change-password - logged-in user changes own password

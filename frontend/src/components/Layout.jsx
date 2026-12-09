@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Ship, Package, Container, Search, Bell, Users, LogOut, Menu, X,
-  ChevronDown, KeyRound, Eye, EyeOff,
+  ChevronDown, KeyRound, Settings, Eye, EyeOff,
 } from 'lucide-react'
 import api, { apiError } from '../api'
 import { useAuth } from '../context/AuthContext'
@@ -169,6 +169,7 @@ export default function Layout() {
                     <strong>{displayName}</strong>
                     <small>{user?.email}</small>
                   </div>
+                  <Link to="/account" className="user-menu-item"><Settings size={15} /> Account settings</Link>
                   <button
                     className="user-menu-item"
                     onClick={() => { setUserMenuOpen(false); setPwError(''); setShowPwModal(true) }}
