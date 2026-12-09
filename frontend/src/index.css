@@ -598,3 +598,8 @@ table.data tbody tr:hover{background:#eef6fd}
 .container-steps strong{color:#0b5cab;text-align:center}
 .container-admin{display:flex;gap:8px;border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
 .container-admin select{flex:1;min-width:0}
+
+.container-history{margin-top:14px;display:grid;gap:7px}
+.container-history div{display:flex;justify-content:space-between;gap:14px;font-size:13px}
+.container-history span{font-weight:700}
+.container-history time{color:#64798c;text-align:right}
