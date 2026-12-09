@@ -39,7 +39,7 @@ export default function Register() {
         <label>Full name / Company</label>
         <span className="field">
           <User size={17} />
-          <input value={form.name} onChange={set('name')} placeholder="Rahim Traders" required />
+          <input value={form.name} onChange={set('name')} placeholder="Rakib Uddin Mahim" required />
         </span>
         <label>Email</label>
         <span className="field">
