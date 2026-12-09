@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Trash2, Package, Search } from 'lucide-react'
+import { Plus, Trash2, Package, Search, Pencil } from 'lucide-react'
 import api, { apiError } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../components/Toast'
@@ -20,10 +20,12 @@ export default function ShipmentManagement() {
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [editing, setEditing] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const allowedTypes = isAdmin || user?.role === 'both' ? ['import', 'export'] : [user?.role].filter(Boolean)
 
   const load = useCallback(async () => {
     try {
@@ -62,9 +64,15 @@ export default function ShipmentManagement() {
         delete payload.ownerEmail
       }
       if (!payload.trackingId) delete payload.trackingId
-      const { data } = await api.post('/shipments', payload)
-      toast.success(`Shipment created — tracking ID ${data.shipment.trackingId}`)
+      if (editing) {
+        await api.put(`/shipments/${editing._id}`, payload)
+        toast.success('Shipment updated')
+      } else {
+        const { data } = await api.post('/shipments', payload)
+        toast.success(`Shipment created — tracking ID ${data.shipment.trackingId}`)
+      }
       setForm(EMPTY)
+      setEditing(null)
       setShowForm(false)
       load()
     } catch (err) {
@@ -90,24 +98,32 @@ export default function ShipmentManagement() {
 
   return (
     <div>
-      <div className="page-head">
+      <div className="page-head ships-head">
         <div>
-          <h1>Shipment Management</h1>
-          <p className="muted">Import and export shipments · {shipments.length} shipments</p>
+          <h1>Shipments</h1>
+          <p className="muted">Manage {allowedTypes.join(' and ')} shipments for {shipments.length} registered shipments.</p>
         </div>
-        <button className="btn primary" onClick={() => { setForm(EMPTY); setError(''); setShowForm(true) }}>
-          <Plus size={16} /> New shipment
-        </button>
+        {isAdmin && (
+          <button className="btn primary" onClick={() => { setEditing(null); setForm(EMPTY); setError(''); setShowForm(true) }}>
+            <Plus size={16} /> New
+          </button>
+        )}
       </div>
 
-      <div className="row filters">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tracking ID, container, goods…" />
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-          <option value="">All types</option>
-          <option value="import">Import</option>
-          <option value="export">Export</option>
-        </select>
+      <div className="shipment-search">
+        <Search size={17} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tracking ID, container or goods" />
       </div>
+      {allowedTypes.length > 1 && (
+        <div className="ship-filters">
+          <button className={!typeFilter ? 'active' : ''} onClick={() => setTypeFilter('')}>All</button>
+          {allowedTypes.map((type) => (
+            <button key={type} className={typeFilter === type ? 'active' : ''} onClick={() => setTypeFilter(type)}>
+              {type === 'import' ? 'Import' : 'Export'}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <SkeletonRows />
@@ -116,48 +132,44 @@ export default function ShipmentManagement() {
           <EmptyState
             icon={Package}
             title="No shipments found"
-            hint={search || typeFilter ? 'Try a different search or filter.' : 'Register your first shipment to start tracking it.'}
-            action={!search && !typeFilter && (
+            hint={search || typeFilter ? 'Try a different search or filter.' : isAdmin ? 'Register your first shipment to start tracking it.' : 'Your shipments will appear here once the Port Officer registers them.'}
+            action={isAdmin && !search && !typeFilter && (
               <button className="btn primary small" onClick={() => setShowForm(true)}><Plus size={14} /> New shipment</button>
             )}
           />
         </div>
       ) : (
-        <div className="card table-wrap" style={{ padding: 6 }}>
-          <table className="data">
-            <thead>
-              <tr><th>Tracking ID</th><th>Type</th><th>Cargo</th><th>Route</th><th>Ship</th><th>Owner</th><th>Created</th><th></th></tr>
-            </thead>
-            <tbody>
-              {shipments.map((s) => (
-                <tr key={s._id}>
-                  <td><strong>{s.trackingId}</strong><span className="sub">Container {s.containerId}</span></td>
-                  <td><span className={`pill ${s.type}`}>{s.type}</span></td>
-                  <td>{s.goodsType}</td>
-                  <td>{s.origin} → {s.destination}</td>
-                  <td>{s.ship ? s.ship.name : '—'}</td>
-                  <td>{s.owner ? s.owner.name : (s.ownerName ? `${s.ownerName} (unregistered)` : '—')}</td>
-                  <td>{fmtDate(s.createdAt)}</td>
-                  <td>
-                    <div className="row-actions">
-                      <Link className="btn small" to={`/track?q=${encodeURIComponent(s.trackingId)}`}><Search size={13} /> Track</Link>
-                      <button className="btn small danger" onClick={() => setConfirmDelete(s)}><Trash2 size={13} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="ship-grid">
+          {shipments.map((s) => (
+            <article className="card ship-card" key={s._id}>
+              <div className="ship-card-head">
+                <div>
+                  <span className="shipment-id">{s.trackingId}</span>
+                  <strong>{s.goodsType}</strong>
+                </div>
+                <span className={`pill ${s.type}`}>{s.type}</span>
+              </div>
+              <p className="shipment-route">{s.origin} → {s.destination}</p>
+              <p className="muted shipment-meta">Container {s.containerId}{s.ship ? ` · ${s.ship.name}` : ''}</p>
+              <div className="shipment-foot">
+                <span>{isAdmin ? `${s.owner ? s.owner.name : (s.ownerName || 'Unassigned')} · ` : ''}{fmtDate(s.createdAt)}</span>
+                <span className="row-actions">
+                  <Link className="btn small" to={`/track?q=${encodeURIComponent(s.trackingId)}`}><Search size={13} /> Track</Link>
+                  {isAdmin && <button className="btn small" aria-label={`Edit ${s.trackingId}`} onClick={() => { setEditing(s); setForm({ type: s.type, containerId: s.containerId, goodsType: s.goodsType, origin: s.origin, destination: s.destination, ship: s.ship?._id || '', owner: s.owner?._id || (s.ownerName ? '__manual__' : ''), ownerName: s.ownerName || '', ownerEmail: s.ownerEmail || '', weight: '', trackingId: s.trackingId }); setError(''); setShowForm(true) }}><Pencil size={13} /></button>}
+                  {isAdmin && <button className="btn small danger" aria-label={`Delete ${s.trackingId}`} onClick={() => setConfirmDelete(s)}><Trash2 size={13} /></button>}
+                </span>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 
       {showForm && (
-        <Modal title="New shipment" onClose={() => setShowForm(false)} wide>
+        <Modal title={editing ? 'Edit shipment' : 'New shipment'} onClose={() => setShowForm(false)} wide>
           <form onSubmit={submit} className="form grid-form">
             <label>Type
               <select value={form.type} onChange={set('type')}>
-                <option value="import">Import</option>
-                <option value="export">Export</option>
+                {allowedTypes.map((type) => <option key={type} value={type}>{type === 'import' ? 'Import' : 'Export'}</option>)}
               </select>
             </label>
             <label>Container ID<input value={form.containerId} onChange={set('containerId')} placeholder="MSKU-482910-3" required /></label>
@@ -191,7 +203,7 @@ export default function ShipmentManagement() {
             {error && <p className="error" style={{ gridColumn: '1 / -1' }}>{error}</p>}
             <div className="row end">
               <button type="button" className="btn" onClick={() => setShowForm(false)}>Cancel</button>
-              <button className="btn primary" disabled={busy}>{busy ? 'Creating…' : 'Create shipment'}</button>
+              <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Create shipment'}</button>
             </div>
           </form>
         </Modal>

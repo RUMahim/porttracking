@@ -2,7 +2,7 @@ const express = require('express')
 const mongoose = require('mongoose')
 const Shipment = require('../models/Shipment')
 const Container = require('../models/Container')
-const { protect } = require('../middleware/auth')
+const { protect, authorize } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -78,7 +78,7 @@ router.get('/:id', protect, async (req, res, next) => {
 // Body: type, containerId, goodsType, origin, destination, ship, weight, trackingId (optional)
 // Owner (admin only): `owner` = registered user id, OR `ownerName`/`ownerEmail` for an
 // unregistered trader (shipment stays unclaimed until that email registers).
-router.post('/', protect, async (req, res, next) => {
+router.post('/', protect, authorize('admin'), async (req, res, next) => {
   try {
     const { type, containerId, goodsType, origin, destination, ship, weight } = req.body
     if (!type || !containerId || !goodsType || !origin || !destination) {
@@ -133,7 +133,7 @@ router.post('/', protect, async (req, res, next) => {
 })
 
 // PUT /api/shipments/:id
-router.put('/:id', protect, async (req, res, next) => {
+router.put('/:id', protect, authorize('admin'), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid shipment ID' })
     const body = { ...req.body }
@@ -158,7 +158,7 @@ router.put('/:id', protect, async (req, res, next) => {
 })
 
 // DELETE /api/shipments/:id - also deletes its container
-router.delete('/:id', protect, async (req, res, next) => {
+router.delete('/:id', protect, authorize('admin'), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid shipment ID' })
     const shipment = await Shipment.findOneAndDelete({ _id: req.params.id, ...ownerFilter(req) })

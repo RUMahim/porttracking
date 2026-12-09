@@ -115,12 +115,12 @@ describe('Ships', () => {
 })
 
 describe('Shipments & containers', () => {
-  test('importer registers a shipment; container auto-created as Booked', async () => {
+  test('admin registers a shipment for importer; container auto-created as Booked', async () => {
     const res = await request(app)
       .post('/api/shipments')
-      .set('Authorization', `Bearer ${importerToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({
-        type: 'import', containerId: 'TEST-100-1', goodsType: 'Electronics',
+        owner: importerId, type: 'import', containerId: 'TEST-100-1', goodsType: 'Electronics',
         origin: 'Shenzhen, China', destination: 'Chattogram Port', ship: shipId, weight: 12000,
       })
     expect(res.status).toBe(201)
@@ -253,7 +253,7 @@ describe('Change password (own account)', () => {
 })
 
 describe('Both role (importer & exporter)', () => {
-  let bothToken
+  let bothToken, bothId
 
   test('register with role both', async () => {
     const res = await request(app)
@@ -262,19 +262,20 @@ describe('Both role (importer & exporter)', () => {
     expect(res.status).toBe(201)
     expect(res.body.role).toBe('both')
     bothToken = res.body.token
+    bothId = res.body._id
   })
 
-  test('both user creates import + export shipments and sees both', async () => {
+  test('admin creates import + export shipments for both user and user sees both', async () => {
     const imp = await request(app)
       .post('/api/shipments')
-      .set('Authorization', `Bearer ${bothToken}`)
-      .send({ type: 'import', containerId: 'BOTH-IMP-1', goodsType: 'Fabric', origin: 'Guangzhou, China', destination: 'Chattogram Port', ship: shipId, weight: 9000 })
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ owner: bothId, type: 'import', containerId: 'BOTH-IMP-1', goodsType: 'Fabric', origin: 'Guangzhou, China', destination: 'Chattogram Port', ship: shipId, weight: 9000 })
     expect(imp.status).toBe(201)
 
     const exp = await request(app)
       .post('/api/shipments')
-      .set('Authorization', `Bearer ${bothToken}`)
-      .send({ type: 'export', containerId: 'BOTH-EXP-1', goodsType: 'Garments', origin: 'Chattogram Port', destination: 'Hamburg, Germany', ship: shipId, weight: 7000 })
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ owner: bothId, type: 'export', containerId: 'BOTH-EXP-1', goodsType: 'Garments', origin: 'Chattogram Port', destination: 'Hamburg, Germany', ship: shipId, weight: 7000 })
     expect(exp.status).toBe(201)
 
     const list = await request(app).get('/api/shipments').set('Authorization', `Bearer ${bothToken}`)
@@ -328,7 +329,7 @@ describe('Unregistered trader (manual owner + auto-claim)', () => {
     expect(claimed.owner._id).toBe(reg.body._id)
   })
 
-  test('non-admin cannot set manual owner fields (owner stays self)', async () => {
+  test('non-admin cannot create a shipment (403)', async () => {
     const res = await request(app)
       .post('/api/shipments')
       .set('Authorization', `Bearer ${importerToken}`)
@@ -337,8 +338,6 @@ describe('Unregistered trader (manual owner + auto-claim)', () => {
         origin: 'Bangkok, Thailand', destination: 'Chattogram Port', ship: shipId, weight: 5000,
         ownerName: 'Fake Name', ownerEmail: 'fake@manual.demo',
       })
-    expect(res.status).toBe(201)
-    expect(res.body.shipment.owner).toBe(importerId)
-    expect(res.body.shipment.ownerName).toBeFalsy()
+    expect(res.status).toBe(403)
   })
 })

@@ -585,3 +585,10 @@ table.data tbody tr:hover{background:#eef6fd}
 .ships-head .btn{width:auto!important;white-space:nowrap}
 .ship-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
 .ship-filters button{flex:none;padding:7px 12px;font-size:13px}
+
+.shipment-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe7f1;border-radius:14px;padding:0 14px;margin-top:18px;color:#64798c}
+.shipment-search input{border:0!important;box-shadow:none!important;padding-left:0!important}
+.shipment-id{display:block;color:#64798c;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.shipment-route{font-weight:700;margin:16px 0 6px}
+.shipment-meta{margin:0;font-size:13px}
+.shipment-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--border);margin-top:16px;padding-top:14px;color:#64798c;font-size:13px}
