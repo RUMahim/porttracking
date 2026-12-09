@@ -39,7 +39,7 @@ export default function Register() {
         <label>Full name / Company</label>
         <span className="field">
           <User size={17} />
-          <input value={form.name} onChange={set('name')} placeholder="Rahim Traders" required />
+          <input value={form.name} onChange={set('name')} placeholder="Rakib Uddin Mahim" required />
         </span>
         <label>Email</label>
         <span className="field">
@@ -58,7 +58,7 @@ export default function Register() {
         <select value={form.role} onChange={set('role')}>
           <option value="importer">Importer</option>
           <option value="exporter">Exporter</option>
-          <option value="both">Importer &amp; Exporter (both)</option>
+          <option value="both">Importer &amp; Exporter</option>
         </select>
         {error && <p className="error">{error}</p>}
         <button className="btn primary block center" disabled={loading}>
