@@ -65,7 +65,7 @@ export default function Users() {
       {error && <p className="error">{error}</p>}
       <div className="shipment-search">
         <Search size={17} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email or company" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email" />
       </div>
       <div className="ship-filters">
         {[['', 'All'], ['admin', 'Port Officer'], ['importer', 'Importer'], ['exporter', 'Exporter'], ['both', 'Importer & Exporter']].map(([value, label]) => (
@@ -89,7 +89,7 @@ export default function Users() {
                 </div>
                 <span className={`pill ${u.role}`}>{roleLabel(u.role)}</span>
               </div>
-              <div className="shipment-foot">
+              <div className="user-foot">
                 <span>Joined {fmtDate(u.createdAt)}</span>
                 {u._id !== user?._id && u.role !== 'admin' && (
                   <span className="row-actions">

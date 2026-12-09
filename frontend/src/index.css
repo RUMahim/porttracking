@@ -610,3 +610,13 @@ table.data tbody tr:hover{background:#eef6fd}
 .user-main strong{display:block;font-size:18px}
 .user-main span{display:block;color:#64798c;font-size:13px;margin-top:4px;word-break:break-word}
 .user-head .pill{white-space:nowrap}
+
+.ship-filters{scrollbar-width:none}
+.ship-filters::-webkit-scrollbar{display:none}
+.shipment-search input{font-size:15px}
+.user-avatar{width:44px;height:44px}
+.user-main strong{font-size:17px}
+.user-main span{overflow-wrap:anywhere}
+.user-foot{border-top:1px solid var(--border);margin-top:16px;padding-top:14px;color:#64798c;font-size:13px}
+.user-foot .row-actions{display:flex;gap:8px;margin-top:12px}
+.user-foot .row-actions .btn{flex:1;white-space:nowrap}
