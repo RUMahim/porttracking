@@ -127,9 +127,6 @@ export default function Layout() {
           <NavLink to="/shipments"><Package size={17} /> Shipments</NavLink>
           <NavLink to="/containers"><Container size={17} /> Containers</NavLink>
           <NavLink to="/track"><Search size={17} /> Track</NavLink>
-          <NavLink to="/notifications">
-            <Bell size={17} /> Notifications {unread > 0 && <span className="badge">{unread}</span>}
-          </NavLink>
           {isAdmin && (
             <NavLink to="/users"><Users size={17} /> Users</NavLink>
           )}
