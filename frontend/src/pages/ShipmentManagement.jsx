@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Plus, Trash2, Package, Search, Pencil } from 'lucide-react'
 import api, { apiError } from '../api'
 import { useAuth } from '../context/AuthContext'
@@ -154,7 +153,6 @@ export default function ShipmentManagement() {
               <div className="shipment-foot">
                 <span>{isAdmin ? `${s.owner ? s.owner.name : (s.ownerName || 'Unassigned')} · ` : ''}{fmtDate(s.createdAt)}</span>
                 <span className="row-actions">
-                  <Link className="btn small" to={`/track?q=${encodeURIComponent(s.trackingId)}`}><Search size={13} /> Track</Link>
                   {isAdmin && <button className="btn small" aria-label={`Edit ${s.trackingId}`} onClick={() => { setEditing(s); setForm({ type: s.type, containerId: s.containerId, goodsType: s.goodsType, origin: s.origin, destination: s.destination, ship: s.ship?._id || '', owner: s.owner?._id || (s.ownerName ? '__manual__' : ''), ownerName: s.ownerName || '', ownerEmail: s.ownerEmail || '', weight: '', trackingId: s.trackingId }); setError(''); setShowForm(true) }}><Pencil size={13} /></button>}
                   {isAdmin && <button className="btn small danger" aria-label={`Delete ${s.trackingId}`} onClick={() => setConfirmDelete(s)}><Trash2 size={13} /></button>}
                 </span>
