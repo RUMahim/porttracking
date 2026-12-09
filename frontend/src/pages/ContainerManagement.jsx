@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../components/Toast'
 import { SkeletonRows, EmptyState } from '../components/Skeleton'
 import { STATUS_STEPS } from '../components/StatusStepper'
-import { fmtWeight } from '../utils/format'
+import { fmtDateTime, fmtWeight } from '../utils/format'
 
 export default function ContainerManagement() {
   const { isAdmin } = useAuth()
@@ -98,6 +98,14 @@ export default function ContainerManagement() {
                   <span>Booked</span>
                   <strong>Step {step} of {STATUS_STEPS.length} · {c.currentStatus}</strong>
                   <span>Delivered</span>
+                </div>
+                <div className="container-history">
+                  {STATUS_STEPS.slice(0, step).map((status) => {
+                    const entry = [...(c.statusHistory || [])].reverse().find((h) => h.status === status)
+                    return entry ? (
+                      <div key={status}><span>{status}</span><time>{fmtDateTime(entry.date)}</time></div>
+                    ) : null
+                  })}
                 </div>
                 {isAdmin && (
                   <div className="container-admin">
