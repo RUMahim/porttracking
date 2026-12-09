@@ -1,36 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Trash2, Container as ContainerIcon } from 'lucide-react'
+import { Container as ContainerIcon, Search } from 'lucide-react'
 import api, { apiError } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../components/Toast'
-import { ConfirmModal } from '../components/Modal'
 import { SkeletonRows, EmptyState } from '../components/Skeleton'
-import StatusStepper, { STATUS_STEPS } from '../components/StatusStepper'
+import { STATUS_STEPS } from '../components/StatusStepper'
 import { fmtWeight } from '../utils/format'
 
 export default function ContainerManagement() {
   const { isAdmin } = useAuth()
   const toast = useToast()
   const [containers, setContainers] = useState([])
+  const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [statusDraft, setStatusDraft] = useState({})
-  const [confirmDelete, setConfirmDelete] = useState(null)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     try {
-      const params = statusFilter ? { status: statusFilter } : {}
-      const { data } = await api.get('/containers', { params })
+      const { data } = await api.get('/containers')
       setContainers(data)
     } catch (err) {
       setError(apiError(err))
     } finally {
       setLoading(false)
     }
-  }, [statusFilter])
+  }, [])
 
   useEffect(() => { load() }, [load])
 
@@ -46,88 +42,78 @@ export default function ContainerManagement() {
     }
   }
 
-  const remove = async () => {
-    setBusy(true)
-    try {
-      await api.delete(`/containers/${confirmDelete._id}`)
-      toast.success('Container deleted')
-      setConfirmDelete(null)
-      load()
-    } catch (err) {
-      toast.error(apiError(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const visible = containers.filter((c) => {
+    const q = search.trim().toLowerCase()
+    return (!statusFilter || c.currentStatus === statusFilter)
+      && (!q || c.containerId.toLowerCase().includes(q) || c.goodsType.toLowerCase().includes(q))
+  })
 
   return (
     <div>
       <div className="page-head">
         <div>
           <h1>Containers</h1>
-          <p className="muted">Container status from booking to delivery · {containers.length} containers</p>
+          <p className="muted">Track container status from booking to delivery for {containers.length} registered containers.</p>
         </div>
       </div>
       {error && <p className="error">{error}</p>}
-      <div className="row filters">
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">All statuses</option>
-          {STATUS_STEPS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+      <div className="shipment-search">
+        <Search size={17} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search container ID or goods" />
+      </div>
+      <div className="ship-filters">
+        <button className={!statusFilter ? 'active' : ''} onClick={() => setStatusFilter('')}>All</button>
+        {STATUS_STEPS.map((s) => (
+          <button key={s} className={statusFilter === s ? 'active' : ''} onClick={() => setStatusFilter(s)}>{s}</button>
+        ))}
       </div>
 
       {loading ? (
         <SkeletonRows />
-      ) : containers.length === 0 ? (
+      ) : visible.length === 0 ? (
         <div className="card">
           <EmptyState
             icon={ContainerIcon}
             title="No containers found"
-            hint={statusFilter ? 'No containers are at this stage right now.' : 'Containers are created automatically when a shipment is registered.'}
+            hint={search || statusFilter ? 'Try a different search or filter.' : 'Containers are created automatically when a shipment is registered.'}
           />
         </div>
       ) : (
-        containers.map((c) => (
-          <div key={c._id} className="card">
-            <div className="list-row" style={{ borderBottom: 'none', paddingBottom: 0 }}>
-              <div>
-                <strong>{c.containerId}</strong>
-                <small>{c.goodsType} · {fmtWeight(c.weight)}</small>
-                {c.shipment && (
-                  <small>
-                    <Link to={`/track?q=${encodeURIComponent(c.shipment.trackingId)}`}>{c.shipment.trackingId}</Link>
-                    {' · '}{c.shipment.origin} → {c.shipment.destination}
-                  </small>
+        <div className="ship-grid">
+          {visible.map((c) => {
+            const step = STATUS_STEPS.indexOf(c.currentStatus) + 1
+            return (
+              <article key={c._id} className="card ship-card">
+                <div className="ship-card-head">
+                  <div>
+                    <strong>{c.containerId}</strong>
+                    <span>{c.goodsType} · {fmtWeight(c.weight)}</span>
+                    {c.shipment && <span>{c.shipment.trackingId} · {c.shipment.origin} → {c.shipment.destination}</span>}
+                    {isAdmin && (c.shipment?.owner ? <span>{c.shipment.owner.name}</span> : c.shipment?.ownerName ? <span>{c.shipment.ownerName}</span> : null)}
+                  </div>
+                  <span className="pill status">{c.currentStatus}</span>
+                </div>
+                <div className="container-progress"><i style={{ width: `${(step / STATUS_STEPS.length) * 100}%` }} /></div>
+                <div className="container-steps">
+                  <span>Booked</span>
+                  <strong>Step {step} of {STATUS_STEPS.length} · {c.currentStatus}</strong>
+                  <span>Delivered</span>
+                </div>
+                {isAdmin && (
+                  <div className="container-admin">
+                    <select
+                      value={statusDraft[c._id] || c.currentStatus}
+                      onChange={(e) => setStatusDraft({ ...statusDraft, [c._id]: e.target.value })}
+                    >
+                      {STATUS_STEPS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <button className="btn primary small" onClick={() => updateStatus(c)}>Update status</button>
+                  </div>
                 )}
-                {c.shipment?.owner ? <small>Owner: {c.shipment.owner.name} ({c.shipment.owner.role})</small> : (c.shipment?.ownerName ? <small>Owner: {c.shipment.ownerName} (unregistered)</small> : null)}
-              </div>
-              <span className="pill status">{c.currentStatus}</span>
-            </div>
-            <StatusStepper currentStatus={c.currentStatus} history={c.statusHistory} />
-            {isAdmin && (
-              <div className="row">
-                <select
-                  value={statusDraft[c._id] || c.currentStatus}
-                  onChange={(e) => setStatusDraft({ ...statusDraft, [c._id]: e.target.value })}
-                >
-                  {STATUS_STEPS.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-                <button className="btn primary small" onClick={() => updateStatus(c)}>Update status</button>
-                <button className="btn small danger" onClick={() => setConfirmDelete(c)}><Trash2 size={13} /> Delete</button>
-              </div>
-            )}
-          </div>
-        ))
-      )}
-
-      {confirmDelete && (
-        <ConfirmModal
-          title="Delete container?"
-          message={`Container ${confirmDelete.containerId} and its status history will be permanently deleted.`}
-          busy={busy}
-          onConfirm={remove}
-          onClose={() => setConfirmDelete(null)}
-        />
+              </article>
+            )
+          })}
+        </div>
       )}
     </div>
   )

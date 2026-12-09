@@ -592,3 +592,9 @@ table.data tbody tr:hover{background:#eef6fd}
 .shipment-route{font-weight:700;margin:16px 0 6px}
 .shipment-meta{margin:0;font-size:13px}
 .shipment-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--border);margin-top:16px;padding-top:14px;color:#64798c;font-size:13px}
+.container-progress{height:8px;background:#e5edf4;border-radius:99px;margin:18px 0 9px;overflow:hidden}
+.container-progress i{display:block;height:100%;background:#0b7fc1;border-radius:99px}
+.container-steps{display:flex;justify-content:space-between;gap:10px;color:#64798c;font-size:12px}
+.container-steps strong{color:#0b5cab;text-align:center}
+.container-admin{display:flex;gap:8px;border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+.container-admin select{flex:1;min-width:0}
