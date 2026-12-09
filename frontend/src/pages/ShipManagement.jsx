@@ -21,6 +21,7 @@ export default function ShipManagement() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [statusFilter, setStatusFilter] = useState('All')
 
   const load = useCallback(async () => {
     try {
@@ -84,8 +85,8 @@ export default function ShipManagement() {
     <div>
       <div className="page-head">
         <div>
-          <h1>Ship Management</h1>
-          <p className="muted">Ship arrivals, departures and docks · {ships.length} ships</p>
+          <h1>Ships</h1>
+          <p className="muted">{ships.length} ships</p>
         </div>
         {isAdmin && (
           <button className="btn primary" onClick={openAdd}><Plus size={16} /> Add ship</button>
@@ -104,33 +105,36 @@ export default function ShipManagement() {
           />
         </div>
       ) : (
-        <div className="card table-wrap" style={{ padding: 6 }}>
-          <table className="data">
-            <thead>
-              <tr><th>Ship</th><th>Company</th><th>Dock</th><th>Arrival</th><th>Departure</th><th>Status</th>{isAdmin && <th></th>}</tr>
-            </thead>
-            <tbody>
-              {ships.map((ship) => (
-                <tr key={ship._id}>
-                  <td><strong>{ship.name}</strong><span className="sub">{ship.imo}</span></td>
-                  <td>{ship.company}</td>
-                  <td>{ship.dockNumber}</td>
-                  <td>{fmtDate(ship.arrivalDate)}</td>
-                  <td>{fmtDate(ship.departureDate)}</td>
-                  <td><span className={`pill ${ship.status.toLowerCase()}`}>{ship.status}</span></td>
-                  {isAdmin && (
-                    <td>
-                      <div className="row-actions">
-                        <button className="btn small" onClick={() => openEdit(ship)}><Pencil size={13} /> Edit</button>
-                        <button className="btn small danger" onClick={() => setConfirmDelete(ship)}><Trash2 size={13} /></button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="ship-filters">
+            {['All', 'Expected', 'Arrived', 'Departed'].map((status) => (
+              <button key={status} className={statusFilter === status ? 'active' : ''} onClick={() => setStatusFilter(status)}>{status}</button>
+            ))}
+          </div>
+          <div className="ship-grid">
+            {ships.filter((ship) => statusFilter === 'All' || ship.status === statusFilter).map((ship) => (
+              <article className="card ship-card" key={ship._id}>
+                <div className="ship-card-head">
+                  <div>
+                    <strong>{ship.name}</strong>
+                    <span>{ship.company} · Dock {ship.dockNumber} · IMO {ship.imo}</span>
+                  </div>
+                  <span className={`pill ${ship.status.toLowerCase()}`}>{ship.status}</span>
+                </div>
+                <div className="ship-dates">
+                  <div><small>Arrival</small><b>{fmtDate(ship.arrivalDate)}</b></div>
+                  <div><small>Departure</small><b>{fmtDate(ship.departureDate)}</b></div>
+                </div>
+                {isAdmin && (
+                  <div className="row-actions">
+                    <button className="btn small" onClick={() => openEdit(ship)}><Pencil size={13} /> Edit</button>
+                    <button className="btn small danger" onClick={() => setConfirmDelete(ship)}><Trash2 size={13} /></button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       {showForm && (
