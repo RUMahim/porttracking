@@ -86,7 +86,7 @@ export default function ShipManagement() {
       <div className="page-head ships-head">
         <div>
           <h1>Ships</h1>
-          <p className="muted">View ship arrivals, departures and dock assignments for {ships.length} registered ships.</p>
+          <p className="muted">Get instant updates on ship arrivals, departures, and dock assignments in one simple view.</p>
         </div>
         {isAdmin && (
           <button className="btn primary" onClick={openAdd}><Plus size={16} /> Add ship</button>
