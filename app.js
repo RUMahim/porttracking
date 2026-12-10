@@ -10,6 +10,7 @@ const trackRoutes = require('./routes/track')
 const notificationRoutes = require('./routes/notifications')
 const dashboardRoutes = require('./routes/dashboard')
 const userRoutes = require('./routes/users')
+const { rateLimit } = require('./middleware/rateLimit')
 
 const app = express()
 
@@ -62,11 +63,14 @@ app.get('/api/info', (req, res) => {
   })
 })
 
+app.use('/api/auth/login', rateLimit({ max: 30 }))
+app.use('/api/auth/register', rateLimit({ max: 30 }))
+app.use('/api/auth/reset-password', rateLimit({ max: 30 }))
 app.use('/api/auth', authRoutes)
 app.use('/api/ships', shipRoutes)
 app.use('/api/shipments', shipmentRoutes)
 app.use('/api/containers', containerRoutes)
-app.use('/api/track', trackRoutes)
+app.use('/api/track', rateLimit({ max: 60 }), trackRoutes)
 app.use('/api/notifications', notificationRoutes)
 app.use('/api/dashboard', dashboardRoutes)
 app.use('/api/users', userRoutes)

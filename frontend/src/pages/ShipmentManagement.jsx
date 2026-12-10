@@ -53,7 +53,7 @@ export default function ShipmentManagement() {
     setError('')
     setBusy(true)
     try {
-      const payload = { ...form, weight: form.weight ? Number(form.weight) : 0 }
+      const payload = { ...form }; if (form.weight) payload.weight = Number(form.weight); else delete payload.weight
       if (!payload.ship) delete payload.ship
       if (payload.owner === '__manual__') {
         delete payload.owner
