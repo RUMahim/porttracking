@@ -6,6 +6,7 @@ import { useToast } from '../components/Toast'
 import { SkeletonRows, EmptyState } from '../components/Skeleton'
 import { STATUS_STEPS } from '../components/StatusStepper'
 import { fmtDateTime, fmtWeight } from '../utils/format'
+import { statusProgress } from '../utils/statusProgress'
 
 export default function ContainerManagement() {
   const { isAdmin } = useAuth()
@@ -93,7 +94,7 @@ export default function ContainerManagement() {
                   </div>
                   <span className="pill status">{c.currentStatus}</span>
                 </div>
-                <div className="container-progress"><i style={{ width: `${(step / STATUS_STEPS.length) * 100}%` }} /></div>
+                <div className="container-progress"><i style={{ width: `${statusProgress(c.currentStatus)}%` }} /></div>
                 <div className="container-steps">
                   <span>Booked</span>
                   <strong>Step {step} of {STATUS_STEPS.length} · {c.currentStatus}</strong>
