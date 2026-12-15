@@ -114,6 +114,7 @@ export default function Users() {
           message={confirmStatus.isActive === false
             ? `${confirmStatus.email} will be able to sign in again.`
             : `${confirmStatus.email} will be signed out and cannot sign in until reactivated. Their shipments will remain.`}
+          confirmLabel={confirmStatus.isActive === false ? 'Reactivate' : 'Deactivate'}
           busy={busy}
           onConfirm={changeStatus}
           onClose={() => setConfirmStatus(null)}
