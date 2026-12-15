@@ -124,7 +124,7 @@ describe('Shipments & containers', () => {
         origin: 'Shenzhen, China', destination: 'Chattogram Port', ship: shipId, weight: 12000,
       })
     expect(res.status).toBe(201)
-    expect(res.body.shipment.trackingId).toMatch(/^PT-\d{4}-\d{4}$/)
+    expect(res.body.shipment.trackingId).toMatch(/^PT-\d{4}-\d{6}$/)
     expect(res.body.container.currentStatus).toBe('Booked')
     shipmentId = res.body.shipment._id
     containerId = res.body.container._id
@@ -173,6 +173,14 @@ describe('Shipments & containers', () => {
     const byContainer = await request(app).get('/api/track/TEST-100-1')
     expect(byContainer.status).toBe(200)
     expect(byContainer.body.shipment.trackingId).toBe(trackingId)
+  })
+
+  test('public tracking does not accept regex or expose owner details', async () => {
+    const regex = await request(app).get('/api/track/.*')
+    expect(regex.status).toBe(404)
+    const res = await request(app).get(`/api/track/${trackingId}`)
+    expect(res.body.shipment.owner).toBeUndefined()
+    expect(res.body.shipment.ownerEmail).toBeUndefined()
   })
 
   test('public tracking returns 404 for unknown ID', async () => {
@@ -310,7 +318,7 @@ describe('Both role (importer & exporter)', () => {
   })
 })
 
-describe('Unregistered trader (manual owner + auto-claim)', () => {
+describe('Unregistered trader (manual owner, no auto-claim)', () => {
   let manualTrackingId
 
   test('admin creates shipment for unregistered trader (name/email, no account)', async () => {
@@ -334,7 +342,7 @@ describe('Unregistered trader (manual owner + auto-claim)', () => {
     expect(res.body.map((s) => s.trackingId)).not.toContain(manualTrackingId)
   })
 
-  test('registering with the same email auto-claims the shipment', async () => {
+  test('registering with the same email does not auto-claim without verification', async () => {
     const reg = await request(app)
       .post('/api/auth/register')
       .send({ name: 'Unregistered Trader Co', email: 'trader@manual.demo', password: 'secret1', role: 'exporter' })
@@ -343,8 +351,7 @@ describe('Unregistered trader (manual owner + auto-claim)', () => {
     const list = await request(app).get('/api/shipments').set('Authorization', `Bearer ${reg.body.token}`)
     expect(list.status).toBe(200)
     const claimed = list.body.find((s) => s.trackingId === manualTrackingId)
-    expect(claimed).toBeTruthy()
-    expect(claimed.owner._id).toBe(reg.body._id)
+    expect(claimed).toBeFalsy()
   })
 
   test('non-admin cannot create a shipment (403)', async () => {

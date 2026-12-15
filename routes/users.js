@@ -26,6 +26,8 @@ router.post('/:id/password-reset', protect, authorize('admin'), async (req, res,
     if (String(req.params.id) === String(req.user._id)) return res.status(400).json({ message: 'Use Change password for your own account' })
     const user = await User.findById(req.params.id)
     if (!user) return res.status(404).json({ message: 'User not found' })
+    if (user.role === 'admin') return res.status(400).json({ message: 'Admin password reset is not available here' })
+    if (user.isActive === false) return res.status(400).json({ message: 'Reactivate the account before resetting its password' })
     const token = crypto.randomBytes(32).toString('hex')
     user.passwordResetTokenHash = crypto.createHash('sha256').update(token).digest('hex')
     user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000)
@@ -47,7 +49,7 @@ router.post('/:id/password-reset', protect, authorize('admin'), async (req, res,
       }
     }
     if (emailSent) await AuditLog.create({ actor: req.user._id, action: 'password.reset.email.sent', targetUser: user._id })
-    res.json({ resetPath, expiresInMinutes: 60, emailSent })
+    res.json(emailSent ? { expiresInMinutes: 60, emailSent } : { resetPath, expiresInMinutes: 60, emailSent })
   } catch (e) { next(e) }
 })
 

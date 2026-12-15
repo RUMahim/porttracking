@@ -2,6 +2,8 @@ const express = require('express')
 const mongoose = require('mongoose')
 const Shipment = require('../models/Shipment')
 const Container = require('../models/Container')
+const User = require('../models/User')
+const Ship = require('../models/Ships')
 const { protect, authorize } = require('../middleware/auth')
 
 const router = express.Router()
@@ -12,7 +14,7 @@ async function generateTrackingId() {
   let trackingId
   let exists = true
   while (exists) {
-    const num = Math.floor(1000 + Math.random() * 9000)
+    const num = Math.floor(100000 + Math.random() * 900000)
     trackingId = `PT-${year}-${num}`
     exists = await Shipment.findOne({ trackingId })
   }
@@ -30,7 +32,7 @@ router.get('/', protect, async (req, res, next) => {
     const filter = { ...ownerFilter(req) }
     if (req.query.type) filter.type = req.query.type
     if (req.query.search) {
-      const q = req.query.search.trim()
+      const q = req.query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       filter.$or = [
         { trackingId: { $regex: q, $options: 'i' } },
         { containerId: { $regex: q, $options: 'i' } },
@@ -51,7 +53,7 @@ router.get('/', protect, async (req, res, next) => {
 router.get('/track/:trackingId', async (req, res, next) => {
   try {
     const trackingId = req.params.trackingId.trim().toUpperCase()
-    const shipment = await Shipment.findOne({ trackingId }).populate('ship', 'name imo company arrivalDate departureDate status')
+    const shipment = await Shipment.findOne({ trackingId }).select('-owner -ownerName -ownerEmail').populate('ship', 'name imo company arrivalDate departureDate status')
     if (!shipment) return res.status(404).json({ message: 'No shipment found for this tracking ID' })
     const container = await Container.findOne({ shipment: shipment._id })
     res.json({ shipment, container })
@@ -89,17 +91,22 @@ router.post('/', protect, authorize('admin'), async (req, res, next) => {
     if (!['import', 'export'].includes(type)) {
       return res.status(400).json({ message: 'type must be import or export' })
     }
-    let owner = req.user._id
+    if (ship && (!mongoose.isValidObjectId(ship) || !(await Ship.exists({ _id: ship })))) {
+      return res.status(400).json({ message: 'Selected ship does not exist' })
+    }
+    let owner = null
     let ownerName = ''
     let ownerEmail = ''
-    if (req.user.role === 'admin') {
-      if (req.body.owner) {
-        owner = req.body.owner
-      } else if (req.body.ownerName || req.body.ownerEmail) {
-        owner = null
-        ownerName = (req.body.ownerName || '').trim()
-        ownerEmail = (req.body.ownerEmail || '').trim().toLowerCase()
+    if (req.body.owner) {
+      if (!mongoose.isValidObjectId(req.body.owner)) return res.status(400).json({ message: 'Invalid owner' })
+      const ownerUser = await User.findById(req.body.owner)
+      if (!ownerUser || ownerUser.isActive === false || ![type === 'import' ? 'importer' : 'exporter', 'both'].includes(ownerUser.role)) {
+        return res.status(400).json({ message: 'Owner must be an active user matching the shipment type' })
       }
+      owner = ownerUser._id
+    } else if (req.body.ownerName || req.body.ownerEmail) {
+      ownerName = String(req.body.ownerName || '').trim()
+      ownerEmail = String(req.body.ownerEmail || '').trim().toLowerCase()
     }
     const trackingId = req.body.trackingId || (await generateTrackingId())
 
@@ -136,14 +143,20 @@ router.post('/', protect, authorize('admin'), async (req, res, next) => {
 router.put('/:id', protect, authorize('admin'), async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid shipment ID' })
-    const body = { ...req.body }
+    const allowed = ['type', 'containerId', 'goodsType', 'origin', 'destination', 'ship', 'owner', 'ownerName', 'ownerEmail']
+    const body = {}
+    for (const key of allowed) if (key in req.body) body[key] = req.body[key]
     if (body.ship === '') body.ship = null
-    if (body.owner === '') body.owner = null
+    if (body.owner === '' || body.owner === '__manual__') body.owner = null
     if (typeof body.ownerEmail === 'string') body.ownerEmail = body.ownerEmail.trim().toLowerCase()
-    if (req.user.role !== 'admin') {
-      delete body.owner
-      delete body.ownerName
-      delete body.ownerEmail
+    if (body.type && !['import', 'export'].includes(body.type)) return res.status(400).json({ message: 'type must be import or export' })
+    if (body.ship && (!mongoose.isValidObjectId(body.ship) || !(await Ship.exists({ _id: body.ship })))) return res.status(400).json({ message: 'Selected ship does not exist' })
+    if (body.owner) {
+      const current = await Shipment.findById(req.params.id).select('type')
+      const ownerUser = mongoose.isValidObjectId(body.owner) ? await User.findById(body.owner) : null
+      if (!ownerUser || ownerUser.isActive === false || ![(body.type || current?.type) === 'import' ? 'importer' : 'exporter', 'both'].includes(ownerUser.role)) {
+        return res.status(400).json({ message: 'Owner must be an active user matching the shipment type' })
+      }
     }
     const shipment = await Shipment.findOneAndUpdate(
       { _id: req.params.id, ...ownerFilter(req) },
@@ -151,6 +164,9 @@ router.put('/:id', protect, authorize('admin'), async (req, res, next) => {
       { new: true, runValidators: true }
     ).populate('ship', 'name imo company')
     if (!shipment) return res.status(404).json({ message: 'Shipment not found' })
+    const containerUpdate = { containerId: shipment.containerId, goodsType: shipment.goodsType }
+    if (Number(req.body.weight) > 0) containerUpdate.weight = Number(req.body.weight)
+    await Container.updateMany({ shipment: shipment._id }, containerUpdate)
     res.json(shipment)
   } catch (e) {
     next(e)
