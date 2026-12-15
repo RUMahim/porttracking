@@ -28,13 +28,15 @@ export default function TrackShipment({ publicMode = false }) {
     } finally {
       setLoading(false)
     }
-  }, [query])
-
-  useEffect(() => {
-    const initial = params.get('q')
-    if (initial) search(initial)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const qParam = params.get('q') || ''
+  useEffect(() => {
+    if (qParam) {
+      setQuery(qParam)
+      search(qParam)
+    }
+  }, [qParam, search])
 
   const s = result?.shipment
   const c = result?.container
@@ -47,7 +49,7 @@ export default function TrackShipment({ publicMode = false }) {
         className="card form"
         onSubmit={(e) => {
           e.preventDefault()
-          search()
+          search(query)
         }}
       >
         <div className="row">
